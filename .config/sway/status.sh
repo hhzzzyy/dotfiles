@@ -31,7 +31,14 @@ while true; do
     | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}')
     [ -z "$IP" ] && IP="NoNet"
 
-    echo "[$TIME] | $WIFI | $IP | B:${BAT}%${CHG} | T:${CPU_TEMP}°C | M:$MEM"
+    BRIGHT=$(brightnessctl -m 2>/dev/null | awk -F, '{gsub("%","",$4); print $4}')
+    [ -z "$BRIGHT" ] && BRIGHT="?"
 
-    sleep 2
+    VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null \
+        | awk '{printf "%d", $2 * 100}')
+    wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | grep -q MUTED && VOL="${VOL}M"
+
+    echo " $WIFI | $IP | M:$MEM | T:${CPU_TEMP}°C | BRI:${BRIGHT}% | VOL:${VOL}% | B:${BAT}%${CHG} | [$TIME] "
+
+    sleep 0.5
 done
